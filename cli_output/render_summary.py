@@ -16,12 +16,12 @@ def print_exit_summary(
     console.quiet = False
 
     if run_state.render_succeeded:
-        msg = "\n[#79FC96]✓ rendering completed\n\n"
+        msg = "\n[#79FC96]✓ regeneration completed\n\n"
     elif run_state.render_cancelled:
-        msg = "\n[#FFFFFF]— rendering canceled\n\n"
+        msg = "\n[#FFFFFF]— regeneration canceled\n\n"
     else:
-        msg = "\n[#FF6B6B]✗ rendering failed\n\n"
-    msg += f"  [#8E8F91]render id:\t\t\t[#FFFFFF]{run_state.render_id}\n"
+        msg = "\n[#FF6B6B]✗ regeneration failed\n\n"
+    msg += f"  [#8E8F91]regeneration id:\t\t[#FFFFFF]{run_state.render_id}\n"
     msg += f"  [#8E8F91]input file:\t\t\t[#FFFFFF]{spec_filename}\n"
     msg += f"  [#8E8F91]generated code folder:\t[#FFFFFF]{run_state.render_generated_code_path or '-'}\n\n"
     msg += format_usage_summary(run_state.rendered_functionalities, run_state.render_time_accumulated) + "\n"

@@ -6,7 +6,7 @@ usage: generate_cli.py [-h] [--verbose] [--base-folder BASE_FOLDER]
                        [--log-to-file | --no-log-to-file]
                        [--log-file-name LOG_FILE_NAME]
                        [--config-name CONFIG_NAME]
-                       [--render-range RENDER_RANGE | --render-from RENDER_FROM]
+                       [--render-range RENDER_RANGE | --render-from RENDER_FROM | --regenerate REGENERATE]
                        [--force-render] [--unittests-script UNITTESTS_SCRIPT]
                        [--conformance-tests-script CONFORMANCE_TESTS_SCRIPT]
                        [--prepare-environment-script PREPARE_ENVIRONMENT_SCRIPT]
@@ -23,19 +23,20 @@ usage: generate_cli.py [-h] [--verbose] [--base-folder BASE_FOLDER]
                        [--status] [--version]
                        [filename]
 
-Render plain code to target code. Path arguments resolve based on where they
-were written: values given on the command line are resolved against the
+Regenerate target code from plain code. Path arguments resolve based on where
+they were written: values given on the command line are resolved against the
 current working directory, values read from config.yaml are resolved against
 the config file's directory, and defaults are resolved against the directory
 containing the plain file. Absolute paths (and paths starting with '~') are
 used as-is.
 
 positional arguments:
-  filename              Path to the plain file to render. The directory
-                        containing this file has highest precedence for
-                        template loading, so you can place custom templates
-                        here to override the defaults. See --template-dir for
-                        more details about template loading.
+  filename              Path to the plain file to regenerate code from. The
+                        directory containing this file has highest precedence
+                        for template loading, so you can place custom
+                        templates here to override the defaults. See
+                        --template-dir for more details about template
+                        loading.
 
 options:
   -h, --help            show this help message and exit
@@ -52,20 +53,29 @@ options:
                         a file already exists at the resolved path, it will be
                         overwritten by the current logs.
   --render-range RENDER_RANGE
-                        Specify a range of functionalities to render (e.g.
+                        Specify a range of functionalities to regenerate (e.g.
                         `add-task`, `add-task,list-tasks`). Use comma to
                         separate start and end IDs. If only one functionality
-                        ID is provided, only that functionality is rendered.
-                        Range is inclusive of both start and end IDs.
+                        ID is provided, only that functionality is
+                        regenerated. Range is inclusive of both start and end
+                        IDs. The code is first reset to the functionality
+                        before the range. To regenerate one functionality and
+                        keep the functionalities after it, use --regenerate.
   --render-from RENDER_FROM
                         Continue generation starting from this specific
                         functionality (e.g. `add-task`). The functionality
                         with this ID will be included in the output. The
                         functionality ID must match one of the functionalities
                         in your plain file.
-  --force-render        Render every module of the project again, from the
+  --regenerate REGENERATE
+                        Regenerate a single functionality (e.g. `add-task`)
+                        that a full regeneration has already finished. The
+                        other functionalities stay as they are. The
+                        functionality ID must match one of the functionalities
+                        in your plain file.
+  --force-render        Regenerate every module of the project again, from the
                         first one. The client does not ask where to start and
-                        the code rendered before is replaced.
+                        the code regenerated before is replaced.
   --unittests-script UNITTESTS_SCRIPT
                         Shell script to run unit tests on generated code.
                         Receives the module's code folder path as its first
@@ -93,12 +103,13 @@ options:
   --full-plain          Full preview ***plain specification before code
                         generation. Use when you want to preview context of
                         all ***plain primitives that are going to be included
-                        in order to render the given module.
+                        in order to regenerate the given module.
   --dry-run             Dry run preview of the code generation (without
                         actually making any changes).
   --replay-with REPLAY_WITH
   --job-tag JOB_TAG     Tag sent to the server with every request and attached
-                        to the render's LangSmith traces (max 300 characters).
+                        to the regeneration's LangSmith traces (max 300
+                        characters).
   --template-dir TEMPLATE_DIR
                         Path to a custom template directory. Templates are
                         searched in the following order: 1) Directory
@@ -109,16 +120,16 @@ options:
                         Folder scanned for test plain files; repeat the option
                         for more than one. Defaults to 'tests' next to the
                         plain file.
-  --copy-build          If set, copy the rendered contents of code in `--base-
-                        folder` folder to `--build-dest` folder after
-                        successful rendering.
+  --copy-build          If set, copy the regenerated contents of code in
+                        `--base-folder` folder to `--build-dest` folder after
+                        successful regeneration.
   --build-dest BUILD_DEST
-                        Target folder to copy rendered contents of code to
+                        Target folder to copy regenerated contents of code to
                         (used only if --copy-build is set).
   --copy-conformance-tests
                         If set, copy the module's conformance tests (from
                         `<build-folder>/<module>/tests`) to `--conformance-
-                        tests-dest` folder after successful rendering.
+                        tests-dest` folder after successful regeneration.
                         Requires --conformance-tests-script.
   --conformance-tests-dest CONFORMANCE_TESTS_DEST
                         Target folder to copy conformance tests of code to
@@ -133,16 +144,16 @@ options:
                         Used automatically when stdin, stdout or stderr is not
                         a terminal.
   --exit-when-done, --no-exit-when-done
-                        Close the terminal interface as soon as rendering
+                        Close the terminal interface as soon as regeneration
                         stops, instead of keeping it open until you press
-                        Enter. The render summary is printed to the terminal
-                        as usual. Use --no-exit-when-done to keep the
+                        Enter. The regeneration summary is printed to the
+                        terminal as usual. Use --no-exit-when-done to keep the
                         interface open when config.yaml turns this on.
-                        Headless rendering always ends by itself, so the
+                        Headless regeneration always ends by itself, so the
                         option changes nothing there.
   --status              Display account status including user information, API
-                        key label, and rendering credits. Does not render any
-                        code.
+                        key label, and regeneration credits. Does not
+                        regenerate any code.
   --version             Display the client version and exit.
 
 configuration:

@@ -150,12 +150,12 @@ Write-Host "    Here, it simply displays `"hello, world`"."
 Write-Host ""
 Read-Host "  Press ${WHITE}[Enter]${NC} to continue..."
 
-# Onboarding Step 5: Rendering Code
+# Onboarding Step 5: Regenerating Code
 Clear-Host
 Write-Host ""
 Write-Host "  ${WHITE}${BOLD}***plain specification language intro${NC} (5/5)"
 Write-Host ""
-Write-Host "  ${WHITE}${BOLD}RENDERING CODE${NC} - Generate your app"
+Write-Host "  ${WHITE}${BOLD}REGENERATING CODE${NC} - Generate your app"
 Write-Host ""
 Write-Host "  Once you have a ***plain file, generate code with:"
 Write-Host ""

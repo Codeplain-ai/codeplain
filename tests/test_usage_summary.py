@@ -8,19 +8,19 @@ class TestFormatUsageSummary:
         line = format_usage_summary(6, 349)
         assert "functionalities  [#FFFFFF]6" in line
         assert "used credits  [#FFFFFF]6" in line
-        assert "render time  [#FFFFFF]5m 49s" in line
+        assert "regeneration time  [#FFFFFF]5m 49s" in line
 
     def test_zero_usage(self):
         line = format_usage_summary(0, 0)
         assert "functionalities  [#FFFFFF]0" in line
         assert "used credits  [#FFFFFF]0" in line
-        assert "render time  [#FFFFFF]0s" in line
+        assert "regeneration time  [#FFFFFF]0s" in line
 
     def test_labels_use_muted_color(self):
         line = format_usage_summary(3, 10)
         assert line.startswith("[#8E8F91]functionalities")
         assert "[#8E8F91]used credits" in line
-        assert "[#8E8F91]render time" in line
+        assert "[#8E8F91]regeneration time" in line
 
     def test_custom_colors(self):
         line = format_usage_summary(2, 5, label_color="#111111", value_color="#222222")

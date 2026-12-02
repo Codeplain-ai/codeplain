@@ -26,5 +26,5 @@ def format_usage_summary(
     return (
         f"[{label_color}]functionalities  [{value_color}]{functionalities}  "
         f"[{label_color}]used credits  [{value_color}]{used_credits}  "
-        f"[{label_color}]render time  [{value_color}]{format_duration_hms(render_time_seconds)}"
+        f"[{label_color}]regeneration time  [{value_color}]{format_duration_hms(render_time_seconds)}"
     )

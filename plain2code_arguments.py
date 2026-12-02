@@ -265,7 +265,7 @@ def create_parser():
     """Create the argument parser without parsing arguments."""
     parser = argparse.ArgumentParser(
         description=(
-            "Render plain code to target code. "
+            "Regenerate target code from plain code. "
             "Path arguments resolve based on where they were written: "
             "values given on the command line are resolved against the current working "
             "directory, values read from config.yaml are resolved against the config "
@@ -279,7 +279,7 @@ def create_parser():
         "filename",
         type=str,
         nargs="?",
-        help="Path to the plain file to render. The directory containing this file has highest precedence for template loading, "
+        help="Path to the plain file to regenerate code from. The directory containing this file has highest precedence for template loading, "
         "so you can place custom templates here to override the defaults. See --template-dir for more details about template loading.",
     )
 
@@ -335,9 +335,10 @@ def create_parser():
         render_range_group,
         "--render-range",
         type=frid_range_string,
-        help="Specify a range of functionalities to render (e.g. `add-task`, `add-task,list-tasks`). "
-        "Use comma to separate start and end IDs. If only one functionality ID is provided, only that functionality is rendered. "
-        "Range is inclusive of both start and end IDs.",
+        help="Specify a range of functionalities to regenerate (e.g. `add-task`, `add-task,list-tasks`). "
+        "Use comma to separate start and end IDs. If only one functionality ID is provided, only that functionality is regenerated. "
+        "Range is inclusive of both start and end IDs. The code is first reset to the functionality before the range. "
+        "To regenerate one functionality and keep the functionalities after it, use --regenerate.",
     )
     _add_arg(
         render_range_group,
@@ -349,7 +350,8 @@ def create_parser():
     render_range_group.add_argument(
         "--regenerate",
         type=frid_string,
-        help="Regenerate a single already-rendered functionality (e.g. `add-task`). "
+        help="Regenerate a single functionality (e.g. `add-task`) that a full regeneration has already finished. "
+        "The other functionalities stay as they are. "
         "The functionality ID must match one of the functionalities in your plain file.",
     )
 
@@ -358,8 +360,8 @@ def create_parser():
         "--force-render",
         action="store_true",
         default=False,
-        help="Render every module of the project again, from the first one. "
-        "The client does not ask where to start and the code rendered before is replaced.",
+        help="Regenerate every module of the project again, from the first one. "
+        "The client does not ask where to start and the code regenerated before is replaced.",
     )
 
     _add_arg(
@@ -414,7 +416,7 @@ def create_parser():
         "--full-plain",
         action="store_true",
         help="Full preview ***plain specification before code generation. "
-        "Use when you want to preview context of all ***plain primitives that are going to be included in order to render the given module.",
+        "Use when you want to preview context of all ***plain primitives that are going to be included in order to regenerate the given module.",
     )
     _add_arg(
         parser,
@@ -435,7 +437,7 @@ def create_parser():
         "--job-tag",
         type=job_tag_string,
         default=None,
-        help=f"Tag sent to the server with every request and attached to the render's LangSmith traces "
+        help=f"Tag sent to the server with every request and attached to the regeneration's LangSmith traces "
         f"(max {MAX_JOB_TAG_LENGTH} characters).",
     )
 
@@ -464,14 +466,14 @@ def create_parser():
         "--copy-build",
         action="store_true",
         default=True,
-        help="If set, copy the rendered contents of code in `--base-folder` folder to `--build-dest` folder after successful rendering.",
+        help="If set, copy the regenerated contents of code in `--base-folder` folder to `--build-dest` folder after successful regeneration.",
     )
     _add_arg(
         parser,
         "--build-dest",
         type=non_empty_string,
         default=DEFAULT_BUILD_DEST,
-        help="Target folder to copy rendered contents of code to (used only if --copy-build is set).",
+        help="Target folder to copy regenerated contents of code to (used only if --copy-build is set).",
         path=True,
     )
     _add_arg(
@@ -479,7 +481,7 @@ def create_parser():
         "--copy-conformance-tests",
         action="store_true",
         default=False,
-        help="If set, copy the module's conformance tests (from `<build-folder>/<module>/tests`) to `--conformance-tests-dest` folder after successful rendering. Requires --conformance-tests-script.",
+        help="If set, copy the module's conformance tests (from `<build-folder>/<module>/tests`) to `--conformance-tests-dest` folder after successful regeneration. Requires --conformance-tests-script.",
     )
     _add_arg(
         parser,
@@ -522,18 +524,18 @@ def create_parser():
         "--exit-when-done",
         action=argparse.BooleanOptionalAction,
         default=False,
-        help="Close the terminal interface as soon as rendering stops, instead of keeping it open "
-        "until you press Enter. The render summary is printed to the terminal as usual. "
+        help="Close the terminal interface as soon as regeneration stops, instead of keeping it open "
+        "until you press Enter. The regeneration summary is printed to the terminal as usual. "
         "Use --no-exit-when-done to keep the interface open when config.yaml turns this on. "
-        "Headless rendering always ends by itself, so the option changes nothing there.",
+        "Headless regeneration always ends by itself, so the option changes nothing there.",
     )
 
     parser.add_argument(
         "--status",
         action="store_true",
         default=False,
-        help="Display account status including user information, API key label, and rendering credits. "
-        "Does not render any code.",
+        help="Display account status including user information, API key label, and regeneration credits. "
+        "Does not regenerate any code.",
     )
 
     parser.add_argument(

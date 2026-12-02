@@ -43,9 +43,9 @@ class PlainModuleRenderChoiceTUI(App):
         if render_choice.choice_type == "module_start":
             if render_choice.module.module_name == self.plain_module.module_name:
                 if render_choice.module.is_module_fully_rendered():
-                    return f"Re-render the current module ([#5593FF]{render_choice.module.module_name}[/])"
+                    return f"Regenerate the current module again ([#5593FF]{render_choice.module.module_name}[/])"
                 else:
-                    return f"Start rendering the current module ([#5593FF]{render_choice.module.module_name}[/])"
+                    return f"Start regenerating the current module ([#5593FF]{render_choice.module.module_name}[/])"
             else:
                 return f"Start from module [#5593FF]{render_choice.module.module_name}[/]"
         elif render_choice.choice_type == "render_from_change":
@@ -54,7 +54,7 @@ class PlainModuleRenderChoiceTUI(App):
             start_frid = render_choice.render_range[0]
             quote = self._short_functionality_quote(render_choice.module, start_frid)
             return (
-                f"Render from changed functionality [#5593FF]{start_frid}[/]"
+                f"Regenerate from changed functionality [#5593FF]{start_frid}[/]"
                 f" in module [#5593FF]{render_choice.module.module_name}[/]"
                 f": [#888]{quote}[/]"
             )
@@ -62,7 +62,8 @@ class PlainModuleRenderChoiceTUI(App):
             assert render_choice.module is not None
             assert render_choice.render_range is not None
             return (
-                f"Render from regenerated functionality [#5593FF]{render_choice.render_range[0]}[/]"
+                f"Regenerate from functionality [#5593FF]{render_choice.render_range[0]}[/]"
+                " (regenerated alone with --regenerate)"
                 f" in module [#5593FF]{render_choice.module.module_name}[/]"
             )
         elif render_choice.choice_type == "rerender_affected" and self.plain_module_render_state.change is not None:
@@ -72,11 +73,11 @@ class PlainModuleRenderChoiceTUI(App):
 
             module_names = ", ".join([m.module_name for m in all_affected_modules])
             if len(all_affected_modules) == 1:
-                return f"Re-render module [#5593FF]{module_names}[/] from scratch"
-            return f"Re-render affected modules ([#5593FF]{module_names}[/]) from scratch"
+                return f"Regenerate module [#5593FF]{module_names}[/] from scratch"
+            return f"Regenerate affected modules ([#5593FF]{module_names}[/]) from scratch"
 
         elif render_choice.choice_type == "rerender_from_first":
-            return f"Re-render from first module ([#5593FF]{render_choice.module.module_name}[/])"
+            return f"Regenerate from first module ([#5593FF]{render_choice.module.module_name}[/])"
         elif render_choice.choice_type == "continue_from_frid":
             msg = "Continue from"
             next_frid = render_choice.render_range[0] if render_choice.render_range else None
@@ -113,7 +114,7 @@ class PlainModuleRenderChoiceTUI(App):
 
         info_box.mount(Label(f"Module: {pr.last_render_module.module_name}", classes="rendering-info-row"))
         if pr.last_render_module.is_module_fully_rendered():
-            info_box.mount(Label("Module fully rendered", classes="rendering-info-row"))
+            info_box.mount(Label("Module fully regenerated", classes="rendering-info-row"))
         elif pr.last_render_frid is not None:
             frid = pr.last_render_frid
             specifications, _ = plain_spec.get_specifications_for_frid(pr.last_render_module.plain_source, frid)
@@ -139,7 +140,7 @@ class PlainModuleRenderChoiceTUI(App):
                 change_box.mount(
                     Label(
                         "The .module archive has no conformance tests but testing is enabled; "
-                        "the module must be re-rendered (its .module file will be removed).",
+                        "the module must be regenerated (its .module file will be removed).",
                         classes="rendering-info-title",
                     )
                 )
@@ -160,7 +161,7 @@ class PlainModuleRenderChoiceTUI(App):
                     )
 
         elif pr.last_render_module.is_module_fully_rendered():
-            change_box.mount(Label("The current module is fully rendered.", classes="rendering-info-title"))
+            change_box.mount(Label("The current module is fully regenerated.", classes="rendering-info-title"))
         else:
             interrupted_module = pr.last_render_module
             interrupted_frid = plain_spec.get_first_frid(interrupted_module.plain_source)
@@ -173,7 +174,7 @@ class PlainModuleRenderChoiceTUI(App):
                     interrupted_module = next_module
 
             interrupted = qualified_frid(interrupted_module.module_name, interrupted_frid)
-            msg = f"--- Rendering interrupted during [#5593FF]functionality {interrupted}[/] ---"
+            msg = f"--- Regeneration interrupted during [#5593FF]functionality {interrupted}[/] ---"
 
             change_box.mount(Label(msg, classes="rendering-info-row"))
 
@@ -187,7 +188,7 @@ class PlainModuleRenderChoiceTUI(App):
             else:
                 change_box.mount(
                     Label(
-                        "Resume from the last successfully rendered functionality or start over.",
+                        "Resume from the last successfully regenerated functionality or start over.",
                         classes="rendering-info-title",
                     )
                 )

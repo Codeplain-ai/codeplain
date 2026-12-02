@@ -23,7 +23,7 @@ class RenderFunctionalRequirement(BaseAction):
         """The block logged when a functionality starts: its module, its ID, and where it stands."""
         msg = "-------------------------------------\n"
         msg += f"Module: {render_context.module_name}\n"
-        msg += f"Rendering functionality {render_context.frid_context.frid}"
+        msg += f"Regenerating functionality {render_context.frid_context.frid}"
         position = render_context.current_functionality_position()
         if position:
             msg += f" ({position})"
@@ -39,7 +39,7 @@ class RenderFunctionalRequirement(BaseAction):
             functionality = render_context.functionality_label()
             error_msg = (
                 f"Functionality {functionality}: unit tests still fail after "
-                f"{MAX_CODE_GENERATION_RETRIES} render attempts, {MAX_UNITTEST_FIX_ATTEMPTS} fix rounds each."
+                f"{MAX_CODE_GENERATION_RETRIES} regeneration attempts, {MAX_UNITTEST_FIX_ATTEMPTS} fix rounds each."
             )
             last_output_path = render_context.script_execution_history.latest_unit_test_output_path
             if last_output_path:
@@ -51,8 +51,8 @@ class RenderFunctionalRequirement(BaseAction):
 
         if render_context.frid_context.functional_requirement_render_attempts > 1:
             console.info(
-                f"↻ Unittests could not be fixed after rendering the functionality. "
-                f"Restarting rendering functionality "
+                f"↻ Unittests could not be fixed after regenerating the functionality. "
+                f"Restarting regeneration of functionality "
                 f"{render_context.functionality_label()} from scratch.",
                 color=RETRY_COLOR,
             )

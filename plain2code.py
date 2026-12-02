@@ -293,7 +293,7 @@ def warn_about_functionalities_without_scenarios(plain_module) -> None:
 
     console.warning(
         f"No conformance scenario is written for {', '.join(functionalities)}, "
-        "so each one is rendered without conformance tests."
+        "so each one is regenerated without conformance tests."
     )
 
 
@@ -317,8 +317,8 @@ def warn_if_scenarios_without_conformance_script(plain_module, args) -> None:
     module_names = ", ".join(module_names_with_scenarios)
     console.warning(
         f"Test scenarios were found ({module_names}) but no conformance tests script is configured, "
-        "so no scenario is rendered. Set --conformance-tests-script or 'conformance_tests_script' "
-        "in the config file to render them."
+        "so no test is regenerated for them. Set --conformance-tests-script or 'conformance_tests_script' "
+        "in the config file to regenerate the tests."
     )
 
 
@@ -419,7 +419,7 @@ def render(  # noqa: C901
                 render_choice = None
 
     if render_choice is not None and render_range is not None:
-        raise Exception("Partial rendering and render range cannot be used together")
+        raise Exception("Partial regeneration and a regeneration range cannot be used together")
 
     module_renderer = ModuleRenderer(
         codeplainAPI,
@@ -447,7 +447,7 @@ def render(  # noqa: C901
             event_bus.publish(RenderFailed(error_message=user_error_message(e)))
 
     if args.headless:
-        console.info(f"Render started. Render ID: {run_state.render_id}")
+        console.info(f"Regeneration started. Regeneration ID: {run_state.render_id}")
         try:
             module_renderer.render_module()
         except RenderCancelledError:
@@ -574,7 +574,7 @@ def main():  # noqa: C901
     default_log_level = setup_logging(args, event_bus, run_state, args.log_to_file, args.log_file_name, args.headless)
 
     if no_terminal:
-        console.info("No terminal attached, so rendering without the TUI, as with --headless.")
+        console.info("No terminal attached, so regenerating without the TUI, as with --headless.")
 
     initialize_telemetry()
 

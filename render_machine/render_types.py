@@ -315,7 +315,7 @@ class RenderError:
             return fallback_message
 
         # Priority 3: Default fallback
-        return "✗ Rendering failed\nPress Ctrl+L to view logs for more details"
+        return "✗ Regeneration failed\nPress Ctrl+L to view logs for more details"
 
     @classmethod
     def from_payload(cls, payload: Any) -> "RenderError | None":

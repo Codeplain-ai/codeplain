@@ -78,7 +78,7 @@ def test_status_messages_keep_brackets():
 
             display_success_message(app, "out/[weird] path")
             await pilot.pause()
-            assert "rendering completed!" in str(status.content)
+            assert "regeneration completed!" in str(status.content)
             assert "generated code folder: out/[weird] path" in str(status.content)
 
             display_error_message(app, "Error: [Errno 2] No such file: run_tests.sh [b")

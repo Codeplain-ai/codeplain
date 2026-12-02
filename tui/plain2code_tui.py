@@ -187,7 +187,7 @@ class Plain2CodeTUI(App):
                             show_testing_env=self.prepare_environment_script is not None,
                         )
                     yield Static(
-                        "[#FFFFFF]Rendering in progress...[/#FFFFFF]",
+                        "[#FFFFFF]Regeneration in progress...[/#FFFFFF]",
                         id=TUIComponents.RENDER_STATUS_WIDGET.value,
                     )
                     yield Static(
@@ -257,7 +257,7 @@ class Plain2CodeTUI(App):
             info_box = frid_progress.query_one(RenderingInfoBox)
             info_box.update_module(f"{FRIDProgress.RENDERING_MODULE_TEXT}{event.module_name}")
         except Exception as e:
-            log_to_widget(self, "WARNING", f"Error updating render module name: {type(e).__name__}: {e}")
+            log_to_widget(self, "WARNING", f"Error updating regeneration module name: {type(e).__name__}: {e}")
 
     def on_render_module_completed(self, event: RenderModuleCompleted):
         """Update TUI based on the current state machine state."""

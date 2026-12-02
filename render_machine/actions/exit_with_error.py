@@ -27,11 +27,11 @@ class ExitWithError(BaseAction):
                 run_state=render_context.run_state,
             )
             console.info(
-                f"To continue rendering from the last successfully rendered functionality, "
+                f"To continue regeneration from the last successfully regenerated functionality, "
                 f"provide the --render-from {render_context.frid_context.frid} flag."
             )
 
         if render_context.run_state.render_id is not None:
-            console.info(f"Render ID: {render_context.run_state.render_id}")
+            console.info(f"Regeneration ID: {render_context.run_state.render_id}")
 
         return self.SUCCESSFUL_OUTCOME, RenderError.encode(message=error_message).to_payload()

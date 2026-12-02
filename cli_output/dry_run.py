@@ -20,7 +20,7 @@ def print_dry_run_output(plain_source_tree: dict, render_range: Optional[list[st
             functional_requirement_text = specifications[plain_spec.FUNCTIONAL_REQUIREMENTS][-1]
             console.info(
                 "-------------------------------------\n"
-                f"Rendering functionality {with_position(frid, functionality_position(frids, frid))}:\n"
+                f"Regenerating functionality {with_position(frid, functionality_position(frids, frid))}:\n"
                 f"{functional_requirement_text}\n"
                 "-------------------------------------\n"
             )
@@ -34,7 +34,7 @@ def print_dry_run_output(plain_source_tree: dict, render_range: Optional[list[st
         else:
             console.info(
                 "-------------------------------------\n"
-                f"Skipping rendering iteration: {with_position(frid, functionality_position(frids, frid))}\n"
+                f"Skipping regeneration iteration: {with_position(frid, functionality_position(frids, frid))}\n"
                 "-------------------------------------"
             )
 

@@ -61,7 +61,7 @@ def test_usage_line_reflects_live_progress():
             text = _usage_text(app)
             assert "functionalities  [#FFFFFF]3" in text
             assert "used credits  [#FFFFFF]3" in text
-            assert "render time  [#FFFFFF]5m 49s" in text
+            assert "regeneration time  [#FFFFFF]5m 49s" in text
 
     asyncio.run(scenario())
 
@@ -74,19 +74,19 @@ def test_usage_line_frozen_while_paused():
         async with app.run_test():
             _set_live_render_time(run_state, 10)
             app._refresh_usage_summary()
-            assert "render time  [#FFFFFF]10s" in _usage_text(app)
+            assert "regeneration time  [#FFFFFF]10s" in _usage_text(app)
 
             # While paused, a refresh must not sample the render time again.
             app._usage_paused = True
             _set_live_render_time(run_state, 999)  # 16m 39s
             app._refresh_usage_summary()
-            assert "render time  [#FFFFFF]10s" in _usage_text(app)
+            assert "regeneration time  [#FFFFFF]10s" in _usage_text(app)
             assert "16m 39s" not in _usage_text(app)
 
             # Resuming samples again.
             app._usage_paused = False
             app._refresh_usage_summary()
-            assert "render time  [#FFFFFF]16m 39s" in _usage_text(app)
+            assert "regeneration time  [#FFFFFF]16m 39s" in _usage_text(app)
 
     asyncio.run(scenario())
 
@@ -103,13 +103,13 @@ def test_usage_line_finalized_on_success():
             await pilot.pause()
 
             status = _status_text(app)
-            assert "rendering completed!" in status
+            assert "regeneration completed!" in status
             assert "generated code folder: plain_modules/hello_world_python/" in status
 
             usage = _usage_text(app)
             assert "functionalities  [#FFFFFF]6" in usage
             assert "used credits  [#FFFFFF]6" in usage
-            assert "render time  [#FFFFFF]5m 49s" in usage
+            assert "regeneration time  [#FFFFFF]5m 49s" in usage
             assert app._render_finished is True
             # The live value is captured onto the run state so the console summary matches.
             assert run_state.render_time_accumulated == 349
@@ -140,7 +140,7 @@ def test_usage_line_below_error_on_failure():
             assert "functionalities  [#FFFFFF]2" in usage
             assert "used credits  [#FFFFFF]2" in usage
             # Regression: this was "0s" because the summary trusted the unfinalized state.
-            assert "render time  [#FFFFFF]5m 49s" in usage
+            assert "regeneration time  [#FFFFFF]5m 49s" in usage
             assert app._render_finished is True
             assert run_state.render_time_accumulated == 349
 
@@ -162,7 +162,7 @@ def test_usage_line_zero_when_failure_before_any_progress():
             usage = _usage_text(app)
             assert "functionalities  [#FFFFFF]0" in usage
             assert "used credits  [#FFFFFF]0" in usage
-            assert "render time  [#FFFFFF]0s" in usage
+            assert "regeneration time  [#FFFFFF]0s" in usage
 
     asyncio.run(scenario())
 

@@ -160,7 +160,7 @@ class CodeplainAPI:
                     "Connection error: Failed to connect to API server.\n\nPlease check that your internet connection is working."
                 )
             if isinstance(error, RequestException):
-                raise Exception(f"Error rendering plain code: {error}\n") from error
+                raise Exception(f"Error regenerating code: {error}\n") from error
             raise error
 
     def _raise_for_error_code(self, response_json):
@@ -217,7 +217,7 @@ class CodeplainAPI:
                     response_json = response.json()
                 except requests.exceptions.JSONDecodeError as e:
                     self.console.debug(f"Failed to decode JSON response: {e}. Response text: {response.text}")
-                    raise Exception(f"Error rendering plain code: Failed to decode API response ({e}).\n") from e
+                    raise Exception(f"Error regenerating code: Failed to decode API response ({e}).\n") from e
 
                 if response.status_code == requests.codes.bad_request and "error_code" in response_json:
                     self._raise_for_error_code(response_json)

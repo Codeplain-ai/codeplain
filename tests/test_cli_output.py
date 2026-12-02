@@ -219,7 +219,7 @@ class TestDisplayStatusMessage:
         mock_console.print.assert_called_once()
         call_args = mock_console.print.call_args[0][0]
         assert "To manage your plan" in call_args
-        assert "No rendering credits remaining" not in call_args
+        assert "No regeneration credits remaining" not in call_args
 
     @patch("cli_output.status.console")
     def test_has_active_purchased_credits(self, mock_console):
@@ -235,7 +235,7 @@ class TestDisplayStatusMessage:
         mock_console.print.assert_called_once()
         call_args = mock_console.print.call_args[0][0]
         assert "To manage your plan" in call_args
-        assert "No rendering credits remaining" not in call_args
+        assert "No regeneration credits remaining" not in call_args
 
     @patch("cli_output.status.console")
     def test_has_active_promo_credits(self, mock_console):
@@ -251,7 +251,7 @@ class TestDisplayStatusMessage:
         mock_console.print.assert_called_once()
         call_args = mock_console.print.call_args[0][0]
         assert "To manage your plan" in call_args
-        assert "No rendering credits remaining" not in call_args
+        assert "No regeneration credits remaining" not in call_args
 
     @patch("cli_output.status.console")
     def test_no_credits_remaining(self, mock_console):
@@ -264,7 +264,7 @@ class TestDisplayStatusMessage:
 
         mock_console.print.assert_called_once()
         call_args = mock_console.print.call_args[0][0]
-        assert "No rendering credits remaining" in call_args
+        assert "No regeneration credits remaining" in call_args
         assert "https://platform.codeplain.ai/plans" in call_args
 
     @patch("cli_output.status.console")
@@ -278,7 +278,7 @@ class TestDisplayStatusMessage:
 
         mock_console.print.assert_called_once()
         call_args = mock_console.print.call_args[0][0]
-        assert "No rendering credits remaining" in call_args
+        assert "No regeneration credits remaining" in call_args
 
     @patch("cli_output.status.console")
     def test_null_plan_credits_and_empty_purchased(self, mock_console):
@@ -287,7 +287,7 @@ class TestDisplayStatusMessage:
 
         mock_console.print.assert_called_once()
         call_args = mock_console.print.call_args[0][0]
-        assert "No rendering credits remaining" in call_args
+        assert "No regeneration credits remaining" in call_args
 
 
 @patch("cli_output.status.datetime", FrozenDatetime)
@@ -474,7 +474,7 @@ class TestPrintStatus:
         promo_calls = [c for c in calls if "Promo" in c]
         assert len(promo_calls) == 1
         # Active credits remain, so no "no credits remaining" warning
-        assert not any("No rendering credits remaining" in c for c in calls)
+        assert not any("No regeneration credits remaining" in c for c in calls)
 
     @patch("cli_output.status.codeplain_api.CodeplainAPI")
     @patch("cli_output.status.console")

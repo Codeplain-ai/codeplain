@@ -351,7 +351,7 @@ class RenderContext:
             console.info(
                 f"↻ Failed to adjust the unit tests after implementation code was updated while fixing the "
                 f"conformance tests for functionality {functionality}. "
-                f"Restarting rendering the functionality {functionality} from scratch.",
+                f"Restarting regeneration of the functionality {functionality} from scratch.",
                 color=RETRY_COLOR,
             )
             self.machine.dispatch(triggers.RESTART_FRID_PROCESSING)

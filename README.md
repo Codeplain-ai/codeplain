@@ -1,14 +1,14 @@
-# *codeplain renderer
+# *codeplain regeneration engine
 
 ## What is \*codeplain?
 
 \*codeplain platform makes coding agents better by having them write and maintain specifications instead of code. It extends coding agents with agentic skills for working at the specification layer, and with tools that convert specifications into tested and validated implementation code.
 
-This repository is the renderer that powers that last step, turning \*\*\*plain specs into software using the *codeplain API.
+This repository is the regeneration engine that powers that last step, turning \*\*\*plain specs into software using the *codeplain API.
 
 The result is a software development workflow centered on specifications, which are faster and more efficient for AI to produce and easier for developers to review and maintain than raw code.
 
-Schematic overview of the *codeplain's code rendering:
+Schematic overview of the *codeplain's code regeneration:
 
 <img src="https://raw.githubusercontent.com/Codeplain-ai/plain2code_client/main/resources/codeplain_overview.png">
 
@@ -43,7 +43,7 @@ export CODEPLAIN_API_KEY="your_actual_api_key_here"
 
 ### 2. Let your agent work in specs, not code
 
-You describe what you want in plain English, an agent helps you write a spec in \*\*\*plain language, and \*codeplain renders the actual code. This is what [plain-forge](https://github.com/Codeplain-ai/plain-forge) sets up: a toolkit of skills, rules, and docs that plugs into your AI coding agent of choice — Claude Code, Codex, ForgeCode, OpenCode, or any other agent that reads from a standard skills directory — and turns a conversation into a complete `.plain` spec, then keeps maintaining it across the lifetime of the project.
+You describe what you want in plain English, an agent helps you write a spec in \*\*\*plain language, and \*codeplain regenerates the actual code. This is what [plain-forge](https://github.com/Codeplain-ai/plain-forge) sets up: a toolkit of skills, rules, and docs that plugs into your AI coding agent of choice — Claude Code, Codex, ForgeCode, OpenCode, or any other agent that reads from a standard skills directory — and turns a conversation into a complete `.plain` spec, then keeps maintaining it across the lifetime of the project.
 
 If you didn't install it during step 1, run it any time using your favorite Node package runner:
 
@@ -97,7 +97,7 @@ You can immediately test the system with a simple "Hello World" example:
   codeplain hello_world_python.plain
   ```
 
-  _Note: Rendering will take a few minutes to complete._
+  _Note: Regeneration will take a few minutes to complete._
 
 - The system will generate a Python application in the `dist` directory. You can run it with:
   ```bash

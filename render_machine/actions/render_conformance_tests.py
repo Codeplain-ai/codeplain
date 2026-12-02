@@ -200,7 +200,9 @@ class RenderConformanceTests(BaseAction):
         # asks for a scenario that already has a test. Rendering it again costs a call and lets the
         # render write a second test for the one scenario.
         if scenario["id"] in ctx.rendered_acceptance_scenarios:
-            console.warning(f"The acceptance scenario {scenario['id']} already has a test. It is not rendered again.")
+            console.warning(
+                f"The acceptance scenario {scenario['id']} already has a test. It is not regenerated again."
+            )
             return self.SUCCESSFUL_OUTCOME, None
 
         _, existing_files_content = ImplementationCodeHelpers.fetch_existing_files(render_context.build_folder)

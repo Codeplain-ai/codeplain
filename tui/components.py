@@ -72,7 +72,7 @@ class CustomFooter(Horizontal):
         self._footer_text_widget = Static(footer_rendering_text, classes="custom-footer-text")
         yield self._footer_text_widget
         if self.render_id:
-            yield Static(f"render id: {self.render_id} ", classes="custom-footer-render-id", markup=False)
+            yield Static(f"regeneration id: {self.render_id} ", classes="custom-footer-render-id", markup=False)
 
     def update_footer_state(self, state: Literal["rendering", "pausing", "paused", "finished"]) -> None:
         self.remove_class("footer-state-default")
@@ -500,7 +500,7 @@ class FRIDProgress(Vertical):
 
     def compose(self):
         yield RenderingInfoBox()
-        yield Static("rendering status", classes="frid-state-machine-title")
+        yield Static("regeneration status", classes="frid-state-machine-title")
         with Vertical(classes="frid-state-machine-box"):
             yield ProgressItem(
                 self.IMPLEMENTING_FUNCTIONALITY_TEXT,
