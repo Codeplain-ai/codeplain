@@ -59,7 +59,9 @@ def test_a_functionality_after_the_rendered_ones_cannot_be_regenerated(solo_modu
     with pytest.raises(MissingPreviousFunctionalitiesError) as error:
         solo_module.ensure_frid_can_be_regenerated("solo-three", render_conformance_tests=False)
 
-    assert str(error.value).startswith("Cannot regenerate functionality solo-three because it has not been")
+    assert str(error.value).startswith(
+        "Cannot regenerate functionality solo-three alone because a full regeneration has not"
+    )
     assert "--render-from" not in str(error.value)
 
 
@@ -67,7 +69,9 @@ def test_a_module_that_was_never_rendered_cannot_be_regenerated(solo_module):
     with pytest.raises(MissingPreviousFunctionalitiesError) as error:
         solo_module.ensure_frid_can_be_regenerated("solo-one", render_conformance_tests=False)
 
-    assert str(error.value).startswith("Cannot regenerate functionality solo-one because it has not been")
+    assert str(error.value).startswith(
+        "Cannot regenerate functionality solo-one alone because a full regeneration has not"
+    )
 
 
 def test_a_module_rendered_without_conformance_tests_cannot_be_regenerated_with_them(solo_module):
@@ -78,7 +82,7 @@ def test_a_module_rendered_without_conformance_tests_cannot_be_regenerated_with_
         solo_module.ensure_frid_can_be_regenerated("solo-one", render_conformance_tests=True)
 
     assert str(error.value).startswith(
-        "Cannot regenerate functionality solo-one because module pr_solo was rendered without conformance tests."
+        "Cannot regenerate functionality solo-one alone because module pr_solo was regenerated without conformance tests."
     )
 
 
@@ -126,7 +130,7 @@ def test_a_render_from_that_removes_an_earlier_regeneration_is_stopped(solo_modu
         solo_module.ensure_render_from_keeps_regenerations("solo-three")
 
     assert str(error.value).startswith(
-        "Cannot render from functionality solo-three of module pr_solo. Functionality solo-one was regenerated"
+        "Cannot regenerate from functionality solo-three of module pr_solo. Functionality solo-one was regenerated"
     )
     assert "--render-from solo-one" in str(error.value)
 

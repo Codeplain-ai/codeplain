@@ -77,14 +77,14 @@ def _log_heading(frids, frid, attempts=1):
 
 
 def test_the_log_heading_carries_the_position():
-    assert "Rendering functionality add-login-button (1/3):" in _log_heading(FRIDS, "add-login-button")
+    assert "Regenerating functionality add-login-button (1/3):" in _log_heading(FRIDS, "add-login-button")
 
 
 def test_the_log_heading_keeps_the_attempt_after_the_position():
     heading = _log_heading(FRIDS, "add-login-button", attempts=2)
 
-    assert "Rendering functionality add-login-button (1/3), attempt number 2/" in heading
+    assert "Regenerating functionality add-login-button (1/3), attempt number 2/" in heading
 
 
 def test_the_log_heading_without_a_position_reads_as_before():
-    assert "Rendering functionality add-login-button:" in _log_heading([], "add-login-button")
+    assert "Regenerating functionality add-login-button:" in _log_heading([], "add-login-button")

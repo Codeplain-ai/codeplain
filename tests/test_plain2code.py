@@ -38,7 +38,7 @@ def test_warns_when_scenarios_present_and_no_conformance_script():
     mock_console.warning.assert_called_once()
     warning_message = mock_console.warning.call_args.args[0]
     assert "top" in warning_message
-    assert "no scenario is rendered" in warning_message
+    assert "no test is regenerated for them" in warning_message
 
 
 def test_no_warning_when_conformance_script_configured():

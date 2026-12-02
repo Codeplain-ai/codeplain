@@ -542,15 +542,15 @@ class PlainModule:
 
         if not os.path.exists(self.module_build_folder):
             raise MissingPreviousFunctionalitiesError(
-                f"Cannot start rendering from functionality {self._frid_label(first_render_frid)} for module '{self.module_name}' because the source code folder does not exist.\n\n"
-                f"To fix this, please render the module from the beginning by running:\n"
+                f"Cannot start regeneration from functionality {self._frid_label(first_render_frid)} for module '{self.module_name}' because the source code folder does not exist.\n\n"
+                f"To fix this, please regenerate the module from the beginning by running:\n"
                 f"  codeplain {self.module_name}{plain_file.PLAIN_SOURCE_FILE_EXTENSION}"
             )
 
         if not os.path.exists(self.module_conformance_tests_folder) and render_conformance_tests:
             raise MissingPreviousFunctionalitiesError(
-                f"Cannot start rendering from functionality {self._frid_label(first_render_frid)} for module '{self.module_name}' because the conformance tests folder does not exist.\n\n"
-                f"To fix this, please render the module from the beginning by running:\n"
+                f"Cannot start regeneration from functionality {self._frid_label(first_render_frid)} for module '{self.module_name}' because the conformance tests folder does not exist.\n\n"
+                f"To fix this, please regenerate the module from the beginning by running:\n"
                 f"  codeplain {self.module_name}{plain_file.PLAIN_SOURCE_FILE_EXTENSION}"
             )
 
@@ -578,8 +578,8 @@ class PlainModule:
         # Check in build folder
         if not git_utils.has_commit_for_frid(self.module_build_folder, frid, self.module_name):
             raise MissingPreviousFunctionalitiesError(
-                f"Cannot start rendering from functionality {self._frid_label(first_render_frid)} for module '{self.module_name}' because the implementation of the previous functionality ({self._frid_label(frid)}) hasn't been completed yet.\n\n"
-                f"To fix this, please render the missing functionality ({self._frid_label(frid)}) first by running:\n"
+                f"Cannot start regeneration from functionality {self._frid_label(first_render_frid)} for module '{self.module_name}' because the implementation of the previous functionality ({self._frid_label(frid)}) hasn't been completed yet.\n\n"
+                f"To fix this, please regenerate from the missing functionality ({self._frid_label(frid)}) first by running:\n"
                 f"  codeplain {self.module_name}{plain_file.PLAIN_SOURCE_FILE_EXTENSION} --render-from {frid}"
             )
 
@@ -587,8 +587,8 @@ class PlainModule:
         if render_conformance_tests:
             if not git_utils.has_commit_for_frid(self.module_conformance_tests_folder, frid, self.module_name):
                 raise MissingPreviousFunctionalitiesError(
-                    f"Cannot start rendering from functionality {self._frid_label(first_render_frid)} for module '{self.module_name}' because the conformance tests for the previous functionality ({self._frid_label(frid)}) haven't been completed yet.\n\n"
-                    f"To fix this, please render the missing functionality ({self._frid_label(frid)}) first by running:\n"
+                    f"Cannot start regeneration from functionality {self._frid_label(first_render_frid)} for module '{self.module_name}' because the conformance tests for the previous functionality ({self._frid_label(frid)}) haven't been completed yet.\n\n"
+                    f"To fix this, please regenerate from the missing functionality ({self._frid_label(frid)}) first by running:\n"
                     f"  codeplain {self.module_name}{plain_file.PLAIN_SOURCE_FILE_EXTENSION} --render-from {frid}"
                 )
 
@@ -606,15 +606,15 @@ class PlainModule:
             self.module_build_folder, frid, self.module_name
         ):
             raise MissingPreviousFunctionalitiesError(
-                f"Cannot regenerate functionality {frid} because it has not been fully rendered yet. "
-                f"Please render all functionalities first by running:\n"
+                f"Cannot regenerate functionality {frid} alone because a full regeneration has not finished it yet. "
+                f"Please regenerate all functionalities first by running:\n"
                 f"  codeplain {self.module_name}{plain_file.PLAIN_SOURCE_FILE_EXTENSION}"
             )
 
         if render_conformance_tests and not os.path.exists(self.module_conformance_tests_folder):
             raise MissingPreviousFunctionalitiesError(
-                f"Cannot regenerate functionality {frid} because module {self.module_name} was rendered "
-                f"without conformance tests. Render the module again with conformance tests:\n"
+                f"Cannot regenerate functionality {frid} alone because module {self.module_name} was regenerated "
+                f"without conformance tests. Regenerate the whole module again with conformance tests:\n"
                 f"  codeplain {self.module_name}{plain_file.PLAIN_SOURCE_FILE_EXTENSION}"
             )
 
@@ -643,9 +643,10 @@ class PlainModule:
         if regenerated_frid is None:
             return
         raise MissingPreviousFunctionalitiesError(
-            f"Cannot render from functionality {start_frid} of module {self.module_name}. "
-            f"Functionality {regenerated_frid} was regenerated, and a render from functionality {start_frid} "
-            f"would remove that regeneration. Render from functionality {regenerated_frid} instead:\n"
+            f"Cannot regenerate from functionality {start_frid} of module {self.module_name}. "
+            f"Functionality {regenerated_frid} was regenerated alone with --regenerate, and a regeneration from "
+            f"functionality {start_frid} would remove that change. "
+            f"Regenerate from functionality {regenerated_frid} instead:\n"
             f"  codeplain {self.module_name}{plain_file.PLAIN_SOURCE_FILE_EXTENSION} --render-from {regenerated_frid}"
         )
 

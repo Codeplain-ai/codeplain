@@ -5,7 +5,7 @@ It assumes you have already:
 
 ✅ Met all [prerequisites](../README.md#prerequisites),
 ✅ Completed the [installation steps](../README.md/#installation-steps),
-✅ Successfully rendered your [first example](../README.md#quick-start).
+✅ Successfully regenerated your [first example](../README.md#quick-start).
 
 If you haven't done so yet, please refer to [README](../README.md).
 
@@ -97,4 +97,4 @@ verbose: true
 codeplain my_app.plain
 ```
 
-After rendering is completed the generated code will be available in build/ folder.
+After regeneration is completed the generated code will be available in build/ folder.

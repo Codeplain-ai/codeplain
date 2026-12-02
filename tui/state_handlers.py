@@ -195,9 +195,11 @@ class ConformanceTestsHandler(StateHandler):
         if segments[2] != States.POSTPROCESSING_CONFORMANCE_TESTS.value:
             if segments[2] == States.CONFORMANCE_TESTING_INITIALISED.value:
                 phase = snapshot.conformance_tests_running_context.acceptance_test_phase
-                # Rendering full conformance tests (if there are no acceptance tests available or haven't been started yet)
+                # Regenerating full conformance tests (if there are no acceptance tests available or haven't been started yet)
                 if phase == AcceptanceTestPhase.NOT_STARTED or phase == AcceptanceTestPhase.NOT_APPLICABLE:
-                    rendering_text = f"Rendering conformance tests for functionality {_testing_functionality(snapshot)}"
+                    rendering_text = (
+                        f"Regenerating conformance tests for functionality {_testing_functionality(snapshot)}"
+                    )
                     update_progress_item_substates(
                         self.tui,
                         TUIComponents.FRID_PROGRESS_CONFORMANCE_TEST.value,
@@ -206,9 +208,9 @@ class ConformanceTestsHandler(StateHandler):
                 else:
                     scenario = snapshot.conformance_tests_running_context.get_current_acceptance_scenario()
                     acceptance_test_text = (
-                        f"Rendering acceptance test for scenario {scenario['id']}"
+                        f"Regenerating acceptance test for scenario {scenario['id']}"
                         if scenario
-                        else "Rendering acceptance test"
+                        else "Regenerating acceptance test"
                     )
                     update_progress_item_substates(
                         self.tui,

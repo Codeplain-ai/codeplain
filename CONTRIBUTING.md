@@ -31,7 +31,7 @@ This provides a real `.plain` project for verifying the change in an actual Code
 
 Run the tests relevant to your change before opening a pull request.
 
-For changes that affect the CLI, rendering, or test execution, also test the change by running the relevant Codeplain command from the terminal.
+For changes that affect the CLI, regeneration, or test execution, also test the change by running the relevant Codeplain command from the terminal.
 
 Check that:
 

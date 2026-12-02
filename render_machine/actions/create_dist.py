@@ -21,6 +21,8 @@ class CreateDist(BaseAction):
                 render_context.conformance_tests.get_module_conformance_tests_folder(render_context.module_name),
                 render_context.conformance_tests_dest,
             )
-        console.info(f"✓ Render of module {render_context.module_name} completed successfully.", color=SUCCESS_COLOR)
+        console.info(
+            f"✓ Regeneration of module {render_context.module_name} completed successfully.", color=SUCCESS_COLOR
+        )
 
         return self.SUCCESSFUL_OUTCOME, None

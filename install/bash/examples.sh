@@ -146,7 +146,7 @@ if [ "$SKIP_DOWNLOAD" = false ]; then
             echo ""
             echo -e "  ${GRAY}Example folder:${NC} ${WHITE}cd ${EXTRACTED_DIR}/hello-world/python${NC}"
             echo ""
-            echo -e "  ${GRAY}Render the example:${NC} ${WHITE}codeplain hello-world-python.plain${NC}"
+            echo -e "  ${GRAY}Regenerate the example:${NC} ${WHITE}codeplain hello-world-python.plain${NC}"
             echo ""
             echo -e "  ${GRAY}See hello-world/python/README.md for details.${NC}"
             echo ""

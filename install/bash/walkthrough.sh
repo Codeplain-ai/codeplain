@@ -143,12 +143,12 @@ echo ""
 PROMPT=$(printf '%b' "  Press ${WHITE}[Enter]${NC} to continue...")
 read -r -p "$PROMPT" < /dev/tty
 
-# Onboarding Step 5: Rendering Code
+# Onboarding Step 5: Regenerating Code
 clear
 echo ""
 echo -e "  ${WHITE}${BOLD}***plain specification language intro${NC} (5/5)"
 echo ""
-echo -e "  ${WHITE}${BOLD}RENDERING CODE${NC} - Generate your app"
+echo -e "  ${WHITE}${BOLD}REGENERATING CODE${NC} - Generate your app"
 echo ""
 echo -e "  Once you have a ***plain file, generate code with:"
 echo ""

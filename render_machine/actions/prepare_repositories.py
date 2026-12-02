@@ -66,7 +66,7 @@ class PrepareRepositories(BaseAction):
                     render_context.plain_module.module_memory_folder,
                 )
             else:
-                console.debug("Initializing git repositories for the render folders.")
+                console.debug("Initializing git repositories for the regeneration folders.")
 
                 git_utils.init_git_repo(
                     render_context.build_folder,
@@ -106,8 +106,8 @@ class PrepareRepositories(BaseAction):
         if not git_utils.has_commit_for_frid(render_context.build_folder, frid, render_context.module_name):
             return self._regenerate_not_possible(
                 render_context,
-                f"Cannot regenerate functionality {frid} because it has not been fully rendered yet. "
-                f"Please render all functionalities first by running: "
+                f"Cannot regenerate functionality {frid} alone because a full regeneration has not finished it yet. "
+                f"Please regenerate all functionalities first by running: "
                 f"codeplain {render_context.module_name}.plain",
             )
 
@@ -117,7 +117,7 @@ class PrepareRepositories(BaseAction):
         if not module_metadata or "functionalities" not in module_metadata:
             return self._regenerate_not_possible(
                 render_context,
-                "module_metadata.json is missing or incomplete. Please re-render the module from the beginning.",
+                "module_metadata.json is missing or incomplete. Please regenerate the module from the beginning.",
             )
 
         stored_functionalities = module_metadata["functionalities"]
@@ -126,7 +126,7 @@ class PrepareRepositories(BaseAction):
             return self._regenerate_not_possible(
                 render_context,
                 f"module_metadata.json holds no functionality {frid}. "
-                "Please re-render the module from the beginning.",
+                "Please regenerate the module from the beginning.",
             )
 
         render_context.old_frid_spec = old_functionality["markdown"]

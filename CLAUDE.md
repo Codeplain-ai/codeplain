@@ -4,15 +4,15 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-This is **codeplain**, a Python CLI tool that renders code from `***plain` specification files using the Codeplain API. The tool acts as a client that:
+This is **codeplain**, a Python CLI tool that regenerates code from `***plain` specification files using the Codeplain API. The tool acts as a client that:
 1. Parses `***plain` spec files (a domain-specific language for software specifications)
 2. Sends specs to the Codeplain API (LLM-based code generation service)
-3. Manages an iterative state-machine-driven render process with testing and refactoring cycles
+3. Manages an iterative state-machine-driven regeneration process with testing and refactoring cycles
 4. Outputs generated code to a build folder
 
 The codebase serves two audiences:
 - **End users**: developers who write `***plain` specs and run `plain2code.py` to generate code
-- **Internal devs**: maintaining the renderer itself (this codebase)
+- **Internal devs**: maintaining the regeneration engine itself (this codebase)
 
 ### Related Repository: codeplain-api
 
@@ -59,13 +59,13 @@ Hook is located at `.git/hooks/pre-push`.
 
 ### Running the Tool
 ```bash
-# Basic usage - render a .plain file
+# Basic usage - regenerate code from a .plain file
 python plain2code.py path/to/file.plain
 
 # Display account status (user info, credits, API key label)
 python plain2code.py --status
 
-# Dry run (parse and validate .plain files without rendering code)
+# Dry run (parse and validate .plain files without regenerating code)
 # This parses the spec files, resolves imports/requires, but doesn't generate code
 python plain2code.py path/to/file.plain --dry-run
 
@@ -75,8 +75,8 @@ python plain2code.py path/to/file.plain --log-to-file
 # Headless mode (no TUI, logs to file only)
 python plain2code.py path/to/file.plain --headless
 
-# Render specific functionality range
-python plain2code.py file.plain --render-range add-task,delete-task  # Render add-task through delete-task
+# Regenerate specific functionality range
+python plain2code.py file.plain --render-range add-task,delete-task  # Regenerate add-task through delete-task
 python plain2code.py file.plain --render-from delete-task            # Resume from delete-task
 
 # Run with examples
@@ -125,27 +125,27 @@ black . --check && isort . --check-only && flake8 . && mypy . --check-untyped-de
 ### High-Level Flow
 1. **Entry Point** (`plain2code.py`): CLI argument parsing, logging setup, TUI initialization
 2. **Module Loading** (`plain_modules.py`, `plain_file.py`): Parse `.plain` files into `PlainModule` objects with dependency trees
-3. **Rendering Orchestration** (`module_renderer.py`): Coordinates render process across modules
-4. **State Machine** (`render_machine/`): Hierarchical state machine drives the render lifecycle
+3. **Regeneration Orchestration** (`module_renderer.py`): Coordinates regeneration process across modules
+4. **State Machine** (`render_machine/`): Hierarchical state machine drives the regeneration lifecycle
 5. **API Communication** (`codeplain_REST_api.py`): HTTP client for Codeplain API
-6. **Code Generation** (`render_machine/code_renderer.py`): Main code renderer class that orchestrates the code generation workflow using a hierarchical state machine
-7. **TUI** (`tui/`): Textual-based terminal UI showing render progress
-8. **CLI Output** (`cli_output/`): Non-interactive terminal output formatting for status, dry-run, and render summaries
+6. **Code Generation** (`render_machine/code_renderer.py`): Main `CodeRenderer` class that orchestrates the code generation workflow using a hierarchical state machine
+7. **TUI** (`tui/`): Textual-based terminal UI showing regeneration progress
+8. **CLI Output** (`cli_output/`): Non-interactive terminal output formatting for status, dry-run, and regeneration summaries
 
 ### Key Concepts
 
-**Plain Modules**: A `.plain` file can `import` other `.plain` files, creating a module dependency tree. The renderer processes required modules first (depth-first), then the top module.
+**Plain Modules**: A `.plain` file can `import` other `.plain` files, creating a module dependency tree. The regeneration engine processes required modules first (depth-first), then the top module.
 
-**Functionalities (FRIDs)**: Each functional requirement in a `.plain` file has a unique ID (FRID), the func-id of its `# <func-id>` heading. The renderer processes them sequentially. State is checkpointed after each FRID.
+**Functionalities (FRIDs)**: Each functional requirement in a `.plain` file has a unique ID (FRID), the func-id of its `# <func-id>` heading. The regeneration engine processes them sequentially. State is checkpointed after each FRID.
 
-**Render State Machine** (`render_machine/states.py`): Hierarchical FSM with states like:
+**Regeneration State Machine** (`render_machine/states.py`): Hierarchical FSM with states like:
 - `IMPLEMENTING_FRID` → `PROCESSING_UNIT_TESTS` → `REFACTORING_CODE` → `PROCESSING_CONFORMANCE_TESTS`
 - Transitions handled by triggers in `render_machine/triggers.py`
 - Config in `render_machine/state_machine_config.py`
 
-**Memory Management** (`memory_management.py`): Tracks previously rendered code to provide context to the LLM for incremental changes. Uses git commits to persist checkpoints.
+**Memory Management** (`memory_management.py`): Tracks previously regenerated code to provide context to the LLM for incremental changes. Uses git commits to persist checkpoints.
 
-**Partial Rendering** (`partial_rendering.py`): Detects when specs or code changed and determines the optimal starting point to resume rendering (avoids full re-renders).
+**Partial Regeneration** (`partial_rendering.py`): Detects when specs or code changed and determines the optimal starting point to resume regeneration (avoids full regenerations).
 
 **Event Bus** (`event_bus.py`): Pub/sub for UI updates. Events defined in `plain2code_events.py` (e.g., `LogMessageEmitted`, `RenderCompleted`).
 
@@ -157,7 +157,7 @@ black . --check && isort . --check-only && flake8 . && mypy . --check-untyped-de
 - `plain_modules.py` - Module dependency resolution
 - `plain_file.py` - `.plain` file parser
 - `plain_spec.py` - Spec extraction and FRID utilities
-- `module_renderer.py` - Orchestrates render for a module
+- `module_renderer.py` - Orchestrates regeneration for a module
 - `render_machine/` - State machine implementation
   - `code_renderer.py` - Generates code via templates
   - `states.py` - State name constants
@@ -170,7 +170,7 @@ black . --check && isort . --check-only && flake8 . && mypy . --check-untyped-de
 - `cli_output/` - Non-interactive CLI output formatting
   - `status.py` - Status display (`--status` flag)
   - `dry_run.py` - Dry run output (`--dry-run` flag)
-  - `render_summary.py` - Render completion summary
+  - `render_summary.py` - Regeneration completion summary
 - `codeplain_REST_api.py` - API client
 - `memory_management.py` - Context tracking
 - `git_utils.py` - Git operations for checkpointing
@@ -178,7 +178,7 @@ black . --check && isort . --check-only && flake8 . && mypy . --check-untyped-de
 - `concept_utils.py` - Concept validation (***plain language feature)
 - `plain2code_logger.py` - Custom logging with elapsed time timestamps
 - `plain2code_console.py` - Rich console wrapper with custom styles
-- `plain2code_state.py` - Runtime state (render ID, counters, timing)
+- `plain2code_state.py` - Runtime state (regeneration ID, counters, timing)
 - `standard_template_library/` - Built-in `.plain` templates (git subtree from `plainlang-examples`)
 - `examples/` - Sample `.plain` projects
 
@@ -187,7 +187,7 @@ black . --check && isort . --check-only && flake8 . && mypy . --check-untyped-de
 Tests are in `tests/` and cover:
 - `test_plain_modules.py` - Module loading, dependency resolution, metadata
 - `test_plainfileparser.py` - `.plain` syntax parsing
-- `test_partial_rendering.py` - Render resumption logic
+- `test_partial_rendering.py` - Regeneration resumption logic
 - `test_git_utils.py` - Git checkpoint/restore operations
 - `test_imports.py`, `test_requires.py` - Module dependency resolution
 
@@ -196,7 +196,7 @@ No integration tests hit the actual Codeplain API (would require API key + netwo
 ### Logging
 
 Two logging modes:
-1. **Console (TUI)**: Logs displayed in TUI with relative timestamps `[HH:MM:SS]` (elapsed since render start, accounts for pauses)
+1. **Console (TUI)**: Logs displayed in TUI with relative timestamps `[HH:MM:SS]` (elapsed since regeneration start, accounts for pauses)
 2. **File**: Same format as TUI, written to `codeplain.log` in the `.plain` file's directory
 
 `ElapsedTimeFormatter` (in `plain2code_logger.py`) uses `RunState` to calculate elapsed time. Format: `[HH:MM:SS] LEVEL logger_name: message`
@@ -212,12 +212,12 @@ Two logging modes:
 ### Code Generation Process
 - Templates in `standard_template_library/` use Liquid2 syntax
 - Template search order: (1) `.plain` file dir, (2) `--template-dir`, (3) built-in standard lib
-- Each module renders into its own tree under the build folder (configurable via `--build-folder`, default `plain_modules/`):
+- Each module is regenerated into its own tree under the build folder (configurable via `--build-folder`, default `plain_modules/`):
   - `<build-folder>/<module>/code/` — implementation code (its own git repo)
   - `<build-folder>/<module>/tests/` — conformance tests (its own git repo; only created when a conformance tests script is configured)
   - `<build-folder>/<module>/.codeplain/` — module metadata (`module_metadata.json`), not tracked in git
   - `<build-folder>/<module>/.memory/` — conformance test memory, not tracked in git
-- Each FRID render produces a git commit in the `code/` and `tests/` repos for rollback capability
+- Each FRID regeneration produces a git commit in the `code/` and `tests/` repos for rollback capability
 
 ### Configuration
 - `config.yaml` can be placed in `.plain` file dir or CWD

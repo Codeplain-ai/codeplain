@@ -141,7 +141,7 @@ if (-not $SKIP_DOWNLOAD) {
                 Write-Host ""
                 Write-Host "  ${GRAY}Example folder:${NC} ${WHITE}cd ${EXTRACTED_DIR}\hello-world\python${NC}"
                 Write-Host ""
-                Write-Host "  ${GRAY}Render the example:${NC} ${WHITE}codeplain hello-world-python.plain${NC}"
+                Write-Host "  ${GRAY}Regenerate the example:${NC} ${WHITE}codeplain hello-world-python.plain${NC}"
                 Write-Host ""
                 Write-Host "  ${GRAY}See hello-world/python/README.md for details.${NC}"
                 Write-Host ""

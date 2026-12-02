@@ -110,7 +110,7 @@ def _display_status_message(plan_credits: Optional[dict], purchased_credits: lis
 
     if not has_remaining:
         console.print(
-            f"\nNo rendering credits remaining. Upgrade to the PRO plan at {PLANS_URL} to continue rendering."
+            f"\nNo regeneration credits remaining. Upgrade to the PRO plan at {PLANS_URL} to continue regenerating."
         )
     else:
         console.print(f"\nTo manage your plan navigate to {PLANS_URL}")
@@ -151,8 +151,8 @@ def print_status(api_key: str, api_url: str, client_version: str) -> None:
     console.print(f"Organization owner: {org_owner or 'N/A'}")
     console.print(f"API key label: {api_key_label}\n")
 
-    # Display rendering credits section
-    console.print("Rendering credits:")
+    # Display regeneration credits section
+    console.print("Regeneration credits:")
 
     # Display plan credits (free credits or subscription)
     if plan_credits:

@@ -93,7 +93,7 @@ def display_success_message(tui, rendered_code_path: str):
     # rendered_code_path is user-controlled and may contain square brackets, so build the
     # message as Content instead of interpolating it into a markup string.
     message = Content.assemble(
-        ("✓ rendering completed!", "#79FC96"),
+        ("✓ regeneration completed!", "#79FC96"),
         " ",
         ("(press enter to exit)", "#888888"),
         "\n",
