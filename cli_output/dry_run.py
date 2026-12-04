@@ -34,7 +34,7 @@ def print_dry_run_output(plain_source_tree: dict, render_range: Optional[list[st
         else:
             console.info(
                 "-------------------------------------\n"
-                f"Skipping regeneration iteration: {with_position(frid, functionality_position(frids, frid))}\n"
+                f"Skipping regeneration round: {with_position(frid, functionality_position(frids, frid))}\n"
                 "-------------------------------------"
             )
 
