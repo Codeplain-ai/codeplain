@@ -8,7 +8,7 @@ python-liquid2==0.4.0
 requests==2.34.2
 rich==15.0.0
 tiktoken==0.14.0
-PyYAML==6.0.3
+PyYAML==6.0.4
 gitpython==3.2.1
 pytest==9.2.0
 textual>=7.5.0
@@ -18,6 +18,6 @@ sentry-sdk==2.74.0
 
 # Development dependencies
 flake8==7.5.0
-black==26.10.1
+black==26.12.0
 isort==9.0.2
 mypy==2.4.1
