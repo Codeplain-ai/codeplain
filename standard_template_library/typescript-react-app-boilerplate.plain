@@ -3,6 +3,13 @@ imports:
   - typescript-react-app-template
 ---
 
+***test reqs***
+
+- This is boilerplate functionality. :ConformanceTests: should test only functionality that a real :App: should retain.
+
+- :ConformanceTests: should not assert placeholder content verbatim, including sample text. Placeholder content may be replaced in a real :App:.
+
+
 ***functional specs***
 
 # entry-point
