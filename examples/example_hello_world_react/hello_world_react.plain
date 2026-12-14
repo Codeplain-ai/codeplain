@@ -1,8 +1,8 @@
 ---
 description: '"hello, world" in Plain (React version)'
-import:
+imports:
   - typescript-react-app-template
-requires:
+base:
   - typescript-react-app-boilerplate
 ---
 

@@ -1,5 +1,5 @@
 ---
-requires:
+base:
   - pr_middle
 ---
 

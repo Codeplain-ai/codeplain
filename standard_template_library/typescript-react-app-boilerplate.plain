@@ -1,5 +1,5 @@
 ---
-import:
+imports:
   - typescript-react-app-template
 ---
 
