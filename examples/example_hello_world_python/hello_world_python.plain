@@ -1,6 +1,6 @@
 ---
 description: '"hello, world" in Plain (Python version)'
-import:
+imports:
   - python-console-app-template
 ---
 

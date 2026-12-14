@@ -66,7 +66,7 @@ python plain2code.py path/to/file.plain
 python plain2code.py --status
 
 # Dry run (parse and validate .plain files without regenerating code)
-# This parses the spec files, resolves imports/requires, but doesn't generate code
+# This parses the spec files, resolves base and imports, but doesn't generate code
 python plain2code.py path/to/file.plain --dry-run
 
 # Enable file logging (writes to codeplain.log in same dir as .plain file)
@@ -134,7 +134,7 @@ black . --check && isort . --check-only && flake8 . && mypy . --check-untyped-de
 
 ### Key Concepts
 
-**Plain Modules**: A `.plain` file can `import` other `.plain` files, creating a module dependency tree. The regeneration engine processes required modules first (depth-first), then the top module.
+**Plain Modules**: A `.plain` file lists its base modules under `base:`. It builds on their functional specs and generated code. It lists import modules under `imports:`. These contribute definitions, implementation reqs and test reqs, never functional specs. The regeneration engine processes base modules first (depth-first), then the top module.
 
 **Functionalities (FRIDs)**: Each functional requirement in a `.plain` file has a unique ID (FRID), the func-id of its `# <func-id>` heading. The regeneration engine processes them sequentially. State is checkpointed after each FRID.
 

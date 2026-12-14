@@ -384,7 +384,7 @@ class PlainModule:
     def _unique_chain(self) -> list[tuple[str, dict]]:
         """The chain as one entry per module, every module holding the one tree of its name.
 
-        A module reached through more than one `requires` path is parsed once per path, so the chain
+        A module reached through more than one `base` path is parsed once per path, so the chain
         would otherwise carry two equal trees for it. Only one of them would get the scenarios of the
         test plain files, and which one the renderer then reads is a matter of which path it took.
         """

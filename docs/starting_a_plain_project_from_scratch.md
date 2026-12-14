@@ -42,7 +42,7 @@ Create a `.plain` file. The following example shows how to specify the array sor
 ```plain
 ---
 description: 'Example showing how to specify the array sorting problem'
-import:
+imports:
   - python-console-app-template
 ---
 

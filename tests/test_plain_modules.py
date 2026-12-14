@@ -276,10 +276,10 @@ def test_diamond_dependency_shares_instances_preserves_scenarios_and_avoids_doub
             "***implementation reqs***\n\n- C req.\n\n***functional specs***\n\n# func-c\nC func.\n"
         )
         (Path(specs_dir) / "mod_b.plain").write_text(
-            "---\nrequires:\n  - mod_c\n---\n\n***implementation reqs***\n\n- B req.\n\n***functional specs***\n\n# func-b\nB func.\n"
+            "---\nbase:\n  - mod_c\n---\n\n***implementation reqs***\n\n- B req.\n\n***functional specs***\n\n# func-b\nB func.\n"
         )
         (Path(specs_dir) / "mod_a.plain").write_text(
-            "---\nrequires:\n  - mod_c\n  - mod_b\n---\n\n***implementation reqs***\n\n- A req.\n\n***functional specs***\n\n# func-a\nA func.\n"
+            "---\nbase:\n  - mod_c\n  - mod_b\n---\n\n***implementation reqs***\n\n- A req.\n\n***functional specs***\n\n# func-a\nA func.\n"
         )
         for mod_name, frid in (("mod_c", "func-c"), ("mod_b", "func-b"), ("mod_a", "func-a")):
             (Path(tests_dir) / mod_name / f"{frid}.plain").write_text(

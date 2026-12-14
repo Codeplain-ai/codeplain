@@ -1,5 +1,5 @@
 ---
-requires:
+base:
   - required_with_acceptance_tests
 ---
 

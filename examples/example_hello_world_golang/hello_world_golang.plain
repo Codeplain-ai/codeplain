@@ -1,6 +1,6 @@
 ---
 description: '"hello, world" in Plain (Go lang version)'
-import:
+imports:
   - golang-console-app-template
 ---
 
