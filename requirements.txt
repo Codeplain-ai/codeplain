@@ -1,4 +1,4 @@
-plain-parser==0.3.0
+plain-parser==0.4.0
 
 # Both transitive via plain-parser; pinned so an automatic mistletoe upgrade doesn't change spec hashes.
 mistletoe==1.6.0
