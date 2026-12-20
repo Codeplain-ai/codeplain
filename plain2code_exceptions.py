@@ -6,6 +6,7 @@ from plain_parser.exceptions import (  # noqa: F401
     ModuleDoesNotExistError,
     PlainSyntaxError,
     UnsupportedBase64Content,
+    UnsupportedImage,
     UnsupportedResourceType,
 )
 
@@ -34,6 +35,18 @@ class MissingResource(Exception):
 
 
 class InvalidLinkedResources(Exception):
+    pass
+
+
+class ImageResourcesNotSupported(Exception):
+    """Raised when a spec links an image of a type the codeplain API does not accept."""
+
+    pass
+
+
+class LinkedImagesTooLarge(Exception):
+    """Raised when the linked images of one functionality are more or larger than one API request may carry."""
+
     pass
 
 

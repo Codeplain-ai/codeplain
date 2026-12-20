@@ -10,10 +10,20 @@ from plain_parser.loaders import (  # noqa: F401
     open_from,
 )
 
+import plain_spec
 from plain2code_console import console
 from plain_modules import CODEPLAIN_MEMORY_SUBFOLDER, CODEPLAIN_METADATA_FOLDER
 
 BINARY_FILE_EXTENSIONS = [".pyc"]
+
+
+def linked_resources_of_functionality(plain_source: dict, all_linked_resources: dict, frid: str) -> dict:
+    """The linked resources every request of functionality `frid` carries, by target: the links of the
+    specifications up to it and of its own scenarios."""
+    resources_list: list[dict] = []
+    plain_spec.collect_linked_resources(plain_source, resources_list, None, True, frid)
+    return {resource["target"]: all_linked_resources[resource["target"]] for resource in resources_list}
+
 
 # Dictionary mapping of file extensions to type names
 FILE_EXTENSION_MAPPING = {

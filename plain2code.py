@@ -5,10 +5,10 @@ import signal
 import sys
 import threading
 from pathlib import Path
-from typing import Optional
 
 import yaml
 from liquid2.exceptions import TemplateNotFoundError
+from plain_parser.loaders import LinkedImage
 
 import codeplain_REST_api as codeplain_api
 import file_utils
@@ -25,11 +25,13 @@ from plain2code_events import RenderFailed
 from plain2code_exceptions import (
     ConflictingRequirements,
     GitNotInstalledError,
+    ImageResourcesNotSupported,
     ImportedModuleWithFunctionalitiesError,
     InvalidAPIKey,
     InvalidFridArgument,
     InvalidLinkedResources,
     InvalidModuleArchiveError,
+    LinkedImagesTooLarge,
     MissingAPIKey,
     MissingFunctionalitiesError,
     MissingPreviousFunctionalitiesError,
@@ -41,6 +43,7 @@ from plain2code_exceptions import (
     RenderCancelledError,
     RenderingCreditBalanceTooLow,
     UnsupportedBase64Content,
+    UnsupportedImage,
     UnsupportedResourceType,
 )
 from plain2code_logger import (
@@ -119,7 +122,10 @@ EXPECTED_EXCEPTIONS = (
     NetworkConnectionError,
     ModuleDoesNotExistError,
     UnsupportedResourceType,
+    UnsupportedImage,
     UnsupportedBase64Content,
+    ImageResourcesNotSupported,
+    LinkedImagesTooLarge,
     InvalidLinkedResources,
     GitNotInstalledError,
     InvalidModuleArchiveError,
@@ -207,8 +213,8 @@ def attached_to_terminal() -> bool:
     return all(stream is not None and stream.isatty() for stream in (sys.stdin, sys.stdout, sys.stderr))
 
 
-def _check_connection(codeplainAPI: codeplain_api.CodeplainAPI) -> Optional[str]:
-    """Check API connectivity, validate API key and client version, and return the user email."""
+def _check_connection(codeplainAPI: codeplain_api.CodeplainAPI) -> dict:
+    """Check API connectivity, validate API key and client version, and return the API's answer."""
     response = codeplainAPI.connection_check(system_config.client_version)
 
     if not response.get("api_key_valid", False):
@@ -225,7 +231,7 @@ def _check_connection(codeplainAPI: codeplain_api.CodeplainAPI) -> Optional[str]
             "Please update using: uv tool upgrade codeplain"
         )
 
-    return response.get("user_email")
+    return response
 
 
 def _render_outcome(run_state: RunState, interrupted: bool = False) -> str:
@@ -324,13 +330,83 @@ def warn_if_scenarios_without_conformance_script(plain_module, args) -> None:
     )
 
 
-def validate_linked_resources(plain_module) -> None:
-    """Load every linked resource exactly the way rendering does, so dry-run
-    surfaces the same errors (binary file, missing file, oversized base64 blob)."""
+# Copies of codeplain-api's limits on linked images. Dry-run does not contact the API, so it cannot ask for them.
+# The largest image the API takes, decoded. plain-parser allows larger ones.
+MAX_IMAGE_BYTES = int(3.5 * 1024 * 1024)
+# The most image data, decoded, that the API takes in one request.
+MAX_REQUEST_IMAGE_BYTES = 10 * 1024 * 1024
+# The most images the API takes in one request.
+MAX_REQUEST_IMAGES = 20
+
+
+def _load_linked_resources_of_chain(plain_module) -> list[tuple[plain_modules.PlainModule, dict]]:
+    chain = []
     for module in plain_module.all_required_modules + [plain_module]:
         resources_list: list[dict] = []
         plain_spec.collect_linked_resources(module.plain_source, resources_list, None, True)
-        file_utils.load_linked_resources(module.template_dirs, resources_list, module.module_name)
+        resources = file_utils.load_linked_resources(module.template_dirs, resources_list, module.module_name)
+        chain.append((module, resources))
+    return chain
+
+
+def _check_image_sizes(module, resources: dict) -> None:
+    """Stop if a linked image is larger than the API takes."""
+    for target, resource in resources.items():
+        if isinstance(resource, LinkedImage) and len(resource.data) > MAX_IMAGE_BYTES:
+            raise LinkedImagesTooLarge(
+                f"The linked image {target} of module {module.module_name} is "
+                f"{len(resource.data) / 1024 / 1024:.1f} MiB ({len(resource.data)} bytes), and the API takes an image "
+                f"of at most {MAX_IMAGE_BYTES / 1024 / 1024:.1f} MiB ({MAX_IMAGE_BYTES} bytes). Make it smaller."
+            )
+
+
+def _check_images_per_functionality(module, resources: dict) -> None:
+    for frid in plain_spec.get_frids(module.plain_source):
+        images = [
+            resource
+            for resource in file_utils.linked_resources_of_functionality(module.plain_source, resources, frid).values()
+            if isinstance(resource, LinkedImage)
+        ]
+        if len(images) > MAX_REQUEST_IMAGES:
+            raise LinkedImagesTooLarge(
+                f"The requests of functionality {module.module_name}:{frid} carry every image the module links up to "
+                f"and including it: {len(images)} images, and one request takes at most {MAX_REQUEST_IMAGES}. "
+                "Link fewer images in the module."
+            )
+        image_bytes = sum(len(image.data) for image in images)
+        if image_bytes > MAX_REQUEST_IMAGE_BYTES:
+            raise LinkedImagesTooLarge(
+                f"The requests of functionality {module.module_name}:{frid} carry every image the module links up to "
+                f"and including it: {image_bytes / 1024 / 1024:.1f} MiB together, and one request takes at most "
+                f"{MAX_REQUEST_IMAGE_BYTES // 1024 // 1024} MiB of images. Link fewer or smaller images in the module."
+            )
+
+
+def validate_linked_resources(plain_module) -> list[tuple[plain_modules.PlainModule, dict]]:
+    """Load every linked resource of every module exactly the way rendering does, and stop if an image is larger
+    than the API takes or a functionality's images are more or larger than one request may carry, so dry-run and
+    the start of a render surface the same errors. Returns every module of the chain with its linked resources."""
+    chain = _load_linked_resources_of_chain(plain_module)
+    for module, resources in chain:
+        _check_image_sizes(module, resources)
+        _check_images_per_functionality(module, resources)
+    return chain
+
+
+def check_linked_resources(plain_module, accepted_image_types: list[str]) -> None:
+    """validate_linked_resources, and stop if the API does not accept a linked image's type."""
+    chain = validate_linked_resources(plain_module)
+    refused = [
+        target
+        for _, resources in chain
+        for target, resource in resources.items()
+        if isinstance(resource, LinkedImage) and resource.mime_type not in accepted_image_types
+    ]
+    if refused:
+        raise ImageResourcesNotSupported(
+            f"This codeplain API does not accept image resources ({', '.join(sorted(set(refused)))}). "
+            "Update the API or remove the link."
+        )
 
 
 def render(  # noqa: C901
@@ -359,7 +435,10 @@ def render(  # noqa: C901
         else:
             render_range = plain_spec.compute_render_range(args, plain_module.plain_source)
 
-    run_state.user_email = _check_connection(codeplainAPI)
+    connection = _check_connection(codeplainAPI)
+    run_state.user_email = connection.get("user_email")
+    # An API that sends no list of image types is older than image resources and accepts none.
+    check_linked_resources(plain_module, connection.get("linked_image_types") or [])
 
     stop_event = threading.Event()
     enter_pause_event = threading.Event()
