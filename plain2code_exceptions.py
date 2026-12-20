@@ -33,6 +33,10 @@ class MissingResource(Exception):
     pass
 
 
+class InvalidLinkedResources(Exception):
+    pass
+
+
 class InternalClientError(Exception):
     pass
 

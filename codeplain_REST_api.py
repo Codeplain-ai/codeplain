@@ -100,6 +100,7 @@ ERROR_CODE_EXCEPTIONS = {
     "PlainSyntaxError": plain2code_exceptions.PlainSyntaxError,
     "InternalServerError": plain2code_exceptions.InternalServerError,
     "OutdatedClient": plain2code_exceptions.OutdatedClientVersion,
+    "InvalidLinkedResources": plain2code_exceptions.InvalidLinkedResources,
 }
 
 
