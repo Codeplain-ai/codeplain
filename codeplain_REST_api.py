@@ -108,6 +108,12 @@ ERROR_CODE_EXCEPTIONS = {
 RETRYABLE_CLIENT_ERROR_STATUSES = {408, 429}
 
 
+REQUEST_TOO_LARGE_MESSAGE = (
+    "The request is larger than the codeplain API takes. A request to render carries the specification and the "
+    "files it links: if those are large, link fewer or smaller files."
+)
+
+
 def _is_permanent_client_error(error: Exception) -> bool:
     """An HTTP 4xx answer other than RETRYABLE_CLIENT_ERROR_STATUSES: asking again gets the same answer."""
     if not isinstance(error, requests.exceptions.HTTPError) or error.response is None:
@@ -227,6 +233,10 @@ class CodeplainAPI:
             try:
                 response = self.session.post(endpoint_url, headers=headers, json=payload, timeout=timeout)
 
+                if response.status_code == requests.codes.request_entity_too_large:
+                    # Answered by the API or by the server in front of it, so the body may not be JSON.
+                    raise plain2code_exceptions.RequestTooLarge(REQUEST_TOO_LARGE_MESSAGE)
+
                 try:
                     response_json = response.json()
                 except requests.exceptions.JSONDecodeError as e:
@@ -239,6 +249,8 @@ class CodeplainAPI:
                 response.raise_for_status()
                 return response_json
 
+            except plain2code_exceptions.RequestTooLarge:
+                raise
             except Exception as e:
                 # For other errors, check if they should be retried
                 if response_json is not None and "error_code" in response_json:

@@ -38,6 +38,10 @@ class InvalidLinkedResources(Exception):
     pass
 
 
+class RequestTooLarge(Exception):
+    pass
+
+
 class ImageResourcesNotSupported(Exception):
     """Raised when a spec links an image of a type the codeplain API does not accept."""
 
