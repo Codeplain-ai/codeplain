@@ -332,12 +332,8 @@ def warn_if_scenarios_without_conformance_script(plain_module, args) -> None:
     )
 
 
-# Copies of codeplain-api's limits on linked images. Dry-run does not contact the API, so it cannot ask for them.
-# The largest image the API takes, decoded. plain-parser allows larger ones.
-MAX_IMAGE_BYTES = int(3.5 * 1024 * 1024)
-# The most image data, decoded, that the API takes in one request.
-MAX_REQUEST_IMAGE_BYTES = 10 * 1024 * 1024
-# The most images the API takes in one request.
+# The API's limits on the images of one request, copied because dry-run does not contact the API.
+MAX_REQUEST_IMAGE_BYTES = 10 * 1024 * 1024  # decoded
 MAX_REQUEST_IMAGES = 20
 
 
@@ -349,17 +345,6 @@ def _load_linked_resources_of_chain(plain_module) -> list[tuple[plain_modules.Pl
         resources = file_utils.load_linked_resources(module.template_dirs, resources_list, module.module_name)
         chain.append((module, resources))
     return chain
-
-
-def _check_image_sizes(module, resources: dict) -> None:
-    """Stop if a linked image is larger than the API takes."""
-    for target, resource in resources.items():
-        if isinstance(resource, LinkedImage) and len(resource.data) > MAX_IMAGE_BYTES:
-            raise LinkedImagesTooLarge(
-                f"The linked image {target} of module {module.module_name} is "
-                f"{len(resource.data) / 1024 / 1024:.1f} MiB ({len(resource.data)} bytes), and the API takes an image "
-                f"of at most {MAX_IMAGE_BYTES / 1024 / 1024:.1f} MiB ({MAX_IMAGE_BYTES} bytes). Make it smaller."
-            )
 
 
 def _check_images_per_functionality(module, resources: dict) -> None:
@@ -385,12 +370,9 @@ def _check_images_per_functionality(module, resources: dict) -> None:
 
 
 def validate_linked_resources(plain_module) -> list[tuple[plain_modules.PlainModule, dict]]:
-    """Load every linked resource of every module exactly the way rendering does, and stop if an image is larger
-    than the API takes or a functionality's images are more or larger than one request may carry, so dry-run and
-    the start of a render surface the same errors. Returns every module of the chain with its linked resources."""
+    """Shared by dry-run and the start of a render, so that both stop on the same linked resources."""
     chain = _load_linked_resources_of_chain(plain_module)
     for module, resources in chain:
-        _check_image_sizes(module, resources)
         _check_images_per_functionality(module, resources)
     return chain
 

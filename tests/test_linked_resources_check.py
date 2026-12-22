@@ -4,6 +4,7 @@ from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
 import pytest
+from plain_parser.loaders import MAX_IMAGE_BYTES
 
 import plain2code
 from plain2code_exceptions import (
@@ -269,7 +270,7 @@ def write_image_of_size_module(folder, size):
 
 
 def test_an_image_of_the_most_the_api_takes_passes(tmp_path, monkeypatch):
-    write_image_of_size_module(tmp_path, plain2code.MAX_IMAGE_BYTES)
+    write_image_of_size_module(tmp_path, MAX_IMAGE_BYTES)
     module = load_module(tmp_path, monkeypatch, "app")
 
     with pytest.raises(GotPastTheCheck):
@@ -277,14 +278,15 @@ def test_an_image_of_the_most_the_api_takes_passes(tmp_path, monkeypatch):
 
 
 def test_an_image_larger_than_the_api_takes_stops_the_render_and_dry_run(tmp_path, monkeypatch):
-    write_image_of_size_module(tmp_path, plain2code.MAX_IMAGE_BYTES + 1)
+    write_image_of_size_module(tmp_path, MAX_IMAGE_BYTES + 1)
     module = load_module(tmp_path, monkeypatch, "app")
 
-    with pytest.raises(LinkedImagesTooLarge) as raised:
+    with pytest.raises(UnsupportedImage) as raised:
         render(module, NEW_API_RESPONSE)
-    with pytest.raises(LinkedImagesTooLarge):
+    with pytest.raises(UnsupportedImage):
         plain2code.validate_linked_resources(module)
 
     message = plain2code.user_error_message(raised.value)
-    assert "The linked image resources/mockup.png of module app is 3.5 MiB (3670017 bytes)" in message
-    assert "an image of at most 3.5 MiB (3670016 bytes)" in message
+    assert "'resources/mockup.png' in module 'app' is 3.5 MiB (3670017 bytes)" in message
+    assert "at most 3.5 MiB (3670016 bytes)" in message
+    assert isinstance(raised.value, plain2code.EXPECTED_EXCEPTIONS)
