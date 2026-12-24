@@ -1,6 +1,7 @@
 import logging
 import os
 
+from plain_parser.loaders import LinkedImage
 from rich.console import Console
 from rich.style import Style
 from rich.tree import Tree
@@ -16,6 +17,14 @@ logger = logging.getLogger(plain2code_logger.LOGGER_NAME)
 RETRY_COLOR = "#FFB454"  # Amber
 SUCCESS_COLOR = "#79FC96"  # Green
 MUTED_COLOR = "#888888"  # Grey
+
+
+def _format_size(size: int) -> str:
+    if size < 1024:
+        return f"{size} bytes"
+    if size < 1024 * 1024:
+        return f"{size / 1024:.1f} KiB"
+    return f"{size / 1024 / 1024:.1f} MiB"
 
 
 class Plain2CodeConsole(Console):
@@ -145,8 +154,12 @@ class Plain2CodeConsole(Console):
         self.debug("Linked resources:")
         for resource_name in resources_list:
             if resource_name["target"] in linked_resources:
-                file_tokens = self._count_tokens(linked_resources[resource_name["target"]])
-                self.debug(f"- {resource_name['text']} ({resource_name['target']}, {file_tokens} tokens)")
+                resource = linked_resources[resource_name["target"]]
+                if isinstance(resource, LinkedImage):
+                    details = f"{resource.mime_type}, {_format_size(len(resource.data))}"
+                else:
+                    details = f"{self._count_tokens(resource)} tokens"
+                self.debug(f"- {resource_name['text']} ({resource_name['target']}, {details})")
 
         self.input()
 

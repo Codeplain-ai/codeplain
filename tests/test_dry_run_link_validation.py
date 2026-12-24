@@ -1,8 +1,9 @@
 """Regression tests for linked-resource validation during --dry-run.
 
-A linked resource must be a single text-based file. Rendering rejects binary
-targets in ``file_utils.load_linked_resources`` (a failed UTF-8 decode raises
-``UnsupportedResourceType``); dry-run must surface the same errors through
+A linked resource must be a single text file or a PNG or JPEG image. Rendering
+rejects any other binary target in ``file_utils.load_linked_resources`` (a failed
+UTF-8 decode raises ``UnsupportedResourceType``). Dry-run must surface the same
+errors through
 ``plain2code.validate_linked_resources``, which reuses that exact mechanism.
 """
 
@@ -40,12 +41,12 @@ def _make_module(tmp_path, monkeypatch, resource_name, resource_bytes):
 
 
 def test_dry_run_validation_rejects_binary_linked_resource(tmp_path, monkeypatch):
-    module = _make_module(tmp_path, monkeypatch, "image.png", b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\xff\xfe\xfd")
+    module = _make_module(tmp_path, monkeypatch, "archive.bin", b"\x00\x00\x00\rIHDR\xff\xfe\xfd")
 
     with pytest.raises(UnsupportedResourceType) as exc_info:
         validate_linked_resources(module)
 
-    assert "resources/image.png" in str(exc_info.value)
+    assert "resources/archive.bin" in str(exc_info.value)
     assert "binary file" in str(exc_info.value)
 
 

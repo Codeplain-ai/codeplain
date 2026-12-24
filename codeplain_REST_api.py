@@ -1,8 +1,10 @@
+import base64
 import socket
 import time
 from typing import Optional
 
 import requests
+from plain_parser.loaders import LinkedImage
 from requests.adapters import HTTPAdapter
 from requests.exceptions import ConnectionError, RequestException, Timeout
 from urllib3.connection import HTTPConnection
@@ -73,6 +75,17 @@ def new_session():
     return session
 
 
+def linked_resources_for_the_wire(linked_resources: dict) -> dict:
+    return {
+        target: (
+            {"content": base64.b64encode(resource.data).decode("ascii"), "media_type": resource.mime_type}
+            if isinstance(resource, LinkedImage)
+            else resource
+        )
+        for target, resource in linked_resources.items()
+    }
+
+
 RETRY_ERROR_CODES = [
     "LLMInternalError",
 ]
@@ -87,11 +100,18 @@ ERROR_CODE_EXCEPTIONS = {
     "PlainSyntaxError": plain2code_exceptions.PlainSyntaxError,
     "InternalServerError": plain2code_exceptions.InternalServerError,
     "OutdatedClient": plain2code_exceptions.OutdatedClientVersion,
+    "InvalidLinkedResources": plain2code_exceptions.InvalidLinkedResources,
 }
 
 
 # Client errors that a retry can fix: a timeout on the server's side and rate limiting.
 RETRYABLE_CLIENT_ERROR_STATUSES = {408, 429}
+
+
+REQUEST_TOO_LARGE_MESSAGE = (
+    "The request is larger than the codeplain API takes. A request to render carries the specification and the "
+    "files it links: if those are large, link fewer or smaller files."
+)
 
 
 def _is_permanent_client_error(error: Exception) -> bool:
@@ -213,6 +233,10 @@ class CodeplainAPI:
             try:
                 response = self.session.post(endpoint_url, headers=headers, json=payload, timeout=timeout)
 
+                if response.status_code == requests.codes.request_entity_too_large:
+                    # Answered by the API or by the server in front of it, so the body may not be JSON.
+                    raise plain2code_exceptions.RequestTooLarge(REQUEST_TOO_LARGE_MESSAGE)
+
                 try:
                     response_json = response.json()
                 except requests.exceptions.JSONDecodeError as e:
@@ -225,6 +249,8 @@ class CodeplainAPI:
                 response.raise_for_status()
                 return response_json
 
+            except plain2code_exceptions.RequestTooLarge:
+                raise
             except Exception as e:
                 # For other errors, check if they should be retried
                 if response_json is not None and "error_code" in response_json:
@@ -322,7 +348,7 @@ class CodeplainAPI:
         payload = {
             "frid": frid,
             "plain_source_tree": plain_source_tree,
-            "linked_resources": linked_resources,
+            "linked_resources": linked_resources_for_the_wire(linked_resources),
             "existing_files_content": existing_files_content,
             "memory_files_content": memory_files_content,
             "module_name": module_name,
@@ -357,7 +383,7 @@ class CodeplainAPI:
         payload = {
             "frid": frid,
             "plain_source_tree": plain_source_tree,
-            "linked_resources": linked_resources,
+            "linked_resources": linked_resources_for_the_wire(linked_resources),
             "existing_files_content": existing_files_content,
             "memory_files_content": memory_files_content,
             "module_name": module_name,
@@ -404,7 +430,7 @@ class CodeplainAPI:
             "frid": frid,
             "functional_requirement_id": functional_requirement_id,
             "plain_source_tree": plain_source_tree,
-            "linked_resources": linked_resources,
+            "linked_resources": linked_resources_for_the_wire(linked_resources),
             "existing_files_content": existing_files_content,
             "memory_files_content": memory_files_content,
             "module_name": module_name,
@@ -480,7 +506,7 @@ class CodeplainAPI:
         payload = {
             "frid": frid,
             "plain_source_tree": plain_source_tree,
-            "linked_resources": linked_resources,
+            "linked_resources": linked_resources_for_the_wire(linked_resources),
             "existing_files_content": existing_files_content,
             "memory_files_content": memory_files_content,
             "conformance_tests_files": conformance_tests_files,
@@ -510,7 +536,7 @@ class CodeplainAPI:
         payload = {
             "frid": frid,
             "plain_source_tree": plain_source_tree,
-            "linked_resources": linked_resources,
+            "linked_resources": linked_resources_for_the_wire(linked_resources),
             "existing_files_content": existing_files_content,
             "module_name": module_name,
             "required_modules": required_modules,
@@ -557,7 +583,7 @@ class CodeplainAPI:
         payload = {
             "frid": frid,
             "plain_source_tree": plain_source_tree,
-            "linked_resources": linked_resources,
+            "linked_resources": linked_resources_for_the_wire(linked_resources),
             "conformance_test_files_content": conformance_test_files_content,
             "module_name": module_name,
             "required_modules": required_modules,
@@ -597,6 +623,11 @@ class CodeplainAPI:
         """Start a server-side agent session; returns the first turn (tool calls or completion)."""
         endpoint_url = f"{self.api_url}/agent/start"
         headers = {"X-API-Key": self.api_key, "Content-Type": "application/json"}
+        if "linked_resources" in task_params:
+            task_params = {
+                **task_params,
+                "linked_resources": linked_resources_for_the_wire(task_params["linked_resources"]),
+            }
         payload = {
             "task_type": task_type,
             "task_params": task_params,

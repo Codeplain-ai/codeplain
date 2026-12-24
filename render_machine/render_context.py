@@ -200,12 +200,9 @@ class RenderContext:
         specifications, _ = plain_spec.get_specifications_for_frid(self.plain_source_tree, frid)
         functional_requirement_text = specifications[plain_spec.FUNCTIONAL_REQUIREMENTS][-1]
 
-        resources_list = []
-        plain_spec.collect_linked_resources(self.plain_source_tree, resources_list, None, True, frid)
-
-        linked_resources = {}
-        for resource in resources_list:
-            linked_resources[resource["target"]] = self.all_linked_resources[resource["target"]]
+        linked_resources = file_utils.linked_resources_of_functionality(
+            self.plain_source_tree, self.all_linked_resources, frid
+        )
 
         self.frid_context = FridContext(
             frid=frid,
